@@ -1,0 +1,79 @@
+{
+  "entities": {
+    "Club": {
+      "title": "Club",
+      "description": "Represents a sports club or academy.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "The name of the club." },
+        "ownerId": { "type": "string", "description": "UID of the coach who created the club." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp." }
+      },
+      "required": ["name", "ownerId", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Represents a coach user profile.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "The full name of the coach." },
+        "clubId": { "type": "string", "description": "The ID of the club the coach belongs to." },
+        "email": { "type": "string", "description": "Coach's email." },
+        "role": { "type": "string", "enum": ["coach", "admin"], "description": "User role." }
+      },
+      "required": ["name", "clubId", "email", "role"]
+    },
+    "Athlete": {
+      "title": "Athlete",
+      "description": "Represents a volleyball player.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "birthDate": { "type": "string", "format": "date" },
+        "sex": { "type": "string", "enum": ["M", "F"] },
+        "category": { "type": "string" },
+        "position": { "type": "string" },
+        "injuryHistory": { "type": "string" },
+        "observations": { "type": "string" },
+        "clubId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "birthDate", "sex", "category", "position", "clubId", "createdAt"]
+    },
+    "TestResult": {
+      "title": "Test Result",
+      "description": "Result of an evaluation test.",
+      "type": "object",
+      "properties": {
+        "athleteId": { "type": "string" },
+        "testId": { "type": "string" },
+        "value": { "type": "number" },
+        "date": { "type": "string", "format": "date-time" },
+        "level": { "type": "string" },
+        "interpretation": { "type": "string" },
+        "secondaryValues": { "type": "object", "description": "Additional data like sitting height for PHV." },
+        "clubId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["athleteId", "testId", "value", "date", "level", "interpretation", "clubId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/clubs/{clubId}": {
+      "schema": "Club",
+      "description": "Collection of clubs."
+    },
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Collection of user/coach profiles."
+    },
+    "/clubs/{clubId}/athletes/{athleteId}": {
+      "schema": "Athlete",
+      "description": "Athletes within a club."
+    },
+    "/clubs/{clubId}/results/{resultId}": {
+      "schema": "TestResult",
+      "description": "Evaluation results for a club's athletes."
+    }
+  }
+}

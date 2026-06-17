@@ -1,0 +1,115 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Master Gate catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helpers ---
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function belongsToClub(clubId) {
+      return isSignedIn() && 
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.clubId == clubId;
+    }
+
+    function isClubOwner(clubId) {
+      return isSignedIn() && 
+        get(/databases/$(database)/documents/clubs/$(clubId)).data.ownerId == request.auth.uid;
+    }
+
+    // --- Validation Helpers ---
+
+    function isValidClub(data) {
+      return data.keys().hasAll(['name', 'ownerId', 'createdAt']) &&
+             data.keys().size() == 3 &&
+             data.name is string && data.name.size() >= 2 && data.name.size() <= 100 &&
+             data.ownerId == request.auth.uid &&
+             data.createdAt == request.time;
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['name', 'clubId', 'email', 'role']) &&
+             data.keys().size() == 4 &&
+             data.name is string && data.name.size() >= 2 &&
+             data.clubId is string &&
+             data.email == request.auth.token.email &&
+             data.role in ['coach', 'admin'];
+    }
+
+    function isValidAthlete(data) {
+      return data.keys().hasAll(['name', 'birthDate', 'sex', 'category', 'position', 'clubId', 'createdAt']) &&
+             data.keys().size() <= 11 && 
+             data.name is string && data.name.size() > 0 &&
+             data.birthDate is string &&
+             data.sex in ['M', 'F'] &&
+             data.clubId is string &&
+             data.createdAt == request.time;
+    }
+
+    function isValidResult(data) {
+      return data.keys().hasAll(['athleteId', 'testId', 'value', 'date', 'level', 'interpretation', 'clubId', 'createdAt']) &&
+             data.keys().size() <= 9 &&
+             data.athleteId is string &&
+             data.testId is string &&
+             data.value is number &&
+             data.clubId is string &&
+             data.createdAt == request.time;
+    }
+
+    // --- Rules ---
+
+    match /clubs/{clubId} {
+      allow get: if isSignedIn();
+      allow create: if isSignedIn() && isValidClub(incoming());
+      allow update: if isSignedIn() && isClubOwner(clubId) && isValidClub(incoming()) && (
+        incoming().diff(existing()).affectedKeys().hasOnly(['name'])
+      );
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUser(incoming());
+      allow update: if isOwner(userId) && isValidUser(incoming()) && (
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'clubId'])
+      );
+    }
+
+    match /clubs/{clubId}/athletes/{athleteId} {
+      allow list, get: if belongsToClub(clubId);
+      allow create: if belongsToClub(clubId) && isValidAthlete(incoming());
+      allow update: if belongsToClub(clubId) && isValidAthlete(incoming()) && (
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'age', 'sex', 'category', 'position', 'height', 'weight', 'injuryHistory', 'observations'])
+      );
+      allow delete: if belongsToClub(clubId);
+    }
+
+    match /clubs/{clubId}/results/{resultId} {
+      allow list, get: if belongsToClub(clubId);
+      allow create: if belongsToClub(clubId) && isValidResult(incoming());
+      allow update: if belongsToClub(clubId) && isValidResult(incoming()) && (
+        incoming().diff(existing()).affectedKeys().hasOnly(['value', 'level', 'interpretation'])
+      );
+      allow delete: if belongsToClub(clubId);
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "EVACLUB voleibol",
+  "description": "Sistema integral de evaluación física, monitoreo y prevención de lesiones para voleibol formativo (10-15 años).",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
