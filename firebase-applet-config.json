@@ -1,10 +1,10 @@
 {
-  "projectId": "cultivated-water-tcf5x",
-  "appId": "1:394980189426:web:7f4e34322424a3bc9cdc6b",
-  "apiKey": "AIzaSyDJD-qGtPfbeMbCXk9iJ24GRWPvFLHDJPc",
-  "authDomain": "cultivated-water-tcf5x.firebaseapp.com",
-  "firestoreDatabaseId": "ai-studio-6dca30a4-1cf9-4817-b7e5-b5c14c9e04af",
-  "storageBucket": "cultivated-water-tcf5x.firebasestorage.app",
-  "messagingSenderId": "394980189426",
-  "measurementId": ""
+"projectId": "evaclub-voleibol",
+  "appId": "1:176088569881:web:b869e56d93e99f0366f288",
+  "apiKey": "AIzaSyAsdxpssrxuOs6j28uKKZLs_rNYabY7JpA",
+  "authDomain": "evaclub-voleibol.firebaseapp.com",
+  "firestoreDatabaseId": "",
+  "storageBucket": "evaclub-voleibol.firebasestorage.app",
+  "messagingSenderId": "176088569881",
+  "measurementId": "G-7J9WLCLZP4"
 }
